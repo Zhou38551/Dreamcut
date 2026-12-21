@@ -1,0 +1,40 @@
+# 依赖
+node_modules/
+.pnpm-store/
+
+# 构建产物
+dist/
+out/
+build/
+*.tsbuildinfo
+
+# 环境与本地配置
+.env
+.env.local
+*.local
+
+# 日志
+logs/
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# 系统文件
+.DS_Store
+Thumbs.db
+
+# 编辑器
+.vscode/*
+!.vscode/extensions.json
+.idea/
+
+# 缓存
+.turbo/
+.cache/
+
+# 打包产物
+release/
+*.exe
+*.dmg
+*.AppImage
+*.deb
