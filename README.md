@@ -1,2 +1,14 @@
-# Dreamcut
-DreamCut — a free, open-source desktop video &amp; photo editor. Multi-track timeline, text, PiP, color grading and export. Import local media or paste links from Douyin, Bilibili, Kuaishou and Xiaohongshu to grab audio. Built with Electron + React. GPL-3.0.Still under construction
+# DreamCut
+
+![License: GPL-3.0](https://img.shields.io/badge/License-GPLv3-blue.svg)
+![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-lightgrey)
+
+> 开源免费的桌面视频与图片剪辑软件
+
+（一句话简介）
+
+## 功能
+## 截图
+## 安装
+## 开发
+## 协议
