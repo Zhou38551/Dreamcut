@@ -1,0 +1,37 @@
+{
+  "name": "dreamcut",
+  "version": "1.0.0",
+  "private": true,
+  "description": "开源免费的桌面视频与图片剪辑软件",
+  "license": "GPL-3.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/{owner}/dreamcut.git"
+  },
+  "homepage": "https://github.com/{owner}/dreamcut#readme",
+  "bugs": {
+    "url": "https://github.com/{owner}/dreamcut/issues"
+  },
+  "author": "DreamCut Contributors",
+  "packageManager": "pnpm@9.0.0",
+  "engines": {
+    "node": ">=20.0.0",
+    "pnpm": ">=9.0.0"
+  },
+  "scripts": {
+    "dev": "turbo run dev --parallel",
+    "build": "turbo run build",
+    "build:app": "pnpm --filter @dreamcut/app build",
+    "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "clean": "turbo run clean && rm -rf node_modules",
+    "dist": "pnpm --filter @dreamcut/app dist"
+  },
+  "devDependencies": {
+    "turbo": "^2.0.0",
+    "typescript": "^5.5.0",
+    "prettier": "^3.3.0",
+    "eslint": "^9.0.0"
+  }
+}
