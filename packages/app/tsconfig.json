@@ -1,0 +1,15 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "composite": false,
+    "noEmit": true,
+    "jsx": "react-jsx",
+    "baseUrl": ".",
+    "paths": {
+      "@/*": ["src/*"],
+      "@main/*": ["electron/*"]
+    }
+  },
+  "include": ["src/**/*", "electron/**/*", "*.config.ts"],
+  "exclude": ["node_modules", "out", "dist"]
+}
