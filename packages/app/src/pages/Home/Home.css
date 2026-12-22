@@ -1,0 +1,251 @@
+/* SPDX-License-Identifier: GPL-3.0 */
+/* Copyright (c) 2026 DreamCut Contributors */
+
+.home {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background:
+    radial-gradient(120% 100% at 100% 0%, var(--accent-soft) 0%, transparent 55%),
+    var(--bg-app);
+}
+
+/* ── 标题栏 ── */
+.home__titlebar {
+  height: 40px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 var(--space-2) 0 var(--space-4);
+  -webkit-app-region: drag;
+}
+.home__logo {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--text-primary);
+}
+.home__wordmark {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+.home__windowctl {
+  display: flex;
+  gap: 2px;
+  -webkit-app-region: no-drag;
+}
+.home__winbtn {
+  width: 34px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 1;
+  font-family: inherit;
+}
+.home__winbtn:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+.home__winbtn.is-close:hover {
+  background: var(--danger);
+  color: #fff;
+}
+
+/* ── 主体 ── */
+.home__body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--space-5);
+  padding: 0 clamp(20px, 6vw, 88px) clamp(20px, 6vh, 56px);
+}
+.home__headline {
+  margin: 0;
+  font-size: clamp(20px, 1.8vw, 26px);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.home__subline {
+  margin: 6px 0 0;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+/* ── 磁贴分组 ── */
+.tile-group__label {
+  margin: 0 0 var(--space-2);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-disabled);
+}
+.tile-group__grid {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 1fr;
+  gap: var(--space-3);
+  height: clamp(170px, 25vh, 230px);
+}
+@media (max-width: 1024px) {
+  .tile-group__grid {
+    grid-template-columns: 1fr 1fr;
+    height: auto;
+  }
+  .tile {
+    min-height: 170px;
+  }
+}
+
+/* ── 翻转容器 ── */
+.tile {
+  perspective: 1400px;
+  min-width: 0;
+}
+.tile__inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 460ms var(--ease);
+}
+.tile:hover .tile__inner,
+.tile:focus-within .tile__inner,
+.tile[data-flipped='true'] .tile__inner {
+  transform: rotateY(180deg);
+}
+.tile__face {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--bg-panel);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.tile__face--back {
+  transform: rotateY(180deg);
+  background: var(--bg-elevated);
+  border-color: var(--accent);
+}
+
+/* ── 磁贴正面 ── */
+.metro-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  padding: var(--space-4);
+  border: none;
+  background: transparent;
+  color: var(--text-primary);
+  font-family: inherit;
+  text-align: left;
+  -webkit-app-region: no-drag;
+}
+.metro-tile[data-emphasis='true'] {
+  background: linear-gradient(155deg, var(--accent-soft), transparent 68%);
+}
+.metro-tile__top {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--accent);
+}
+.metro-tile__badge {
+  margin-left: auto;
+  padding: 1px 8px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+.metro-tile__foot {
+  margin-top: auto;
+}
+.metro-tile__title {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 600;
+}
+.metro-tile__subtitle {
+  margin: 4px 0 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+.metro-tile__hint {
+  margin-top: var(--space-2);
+  font-size: 11px;
+  color: var(--text-disabled);
+}
+
+/* ── 磁贴背面 ── */
+.tile-back {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: var(--space-4);
+}
+.tile-back__label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+.tile-back__actions {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.tile-back__list {
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  overflow: hidden;
+}
+.tile-back__item {
+  display: block;
+  width: 100%;
+  padding: 5px var(--space-2);
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 12px;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  -webkit-app-region: no-drag;
+}
+.tile-back__item:hover {
+  background: var(--bg-hover);
+}
+.tile-back__empty {
+  margin: var(--space-2) 0 0;
+  font-size: 12px;
+  color: var(--text-disabled);
+}
+.tile-back__themes {
+  display: flex;
+  gap: 6px;
+  margin-top: var(--sp
