@@ -6,11 +6,11 @@
   "license": "GPL-3.0",
   "repository": {
     "type": "git",
-    "url": "https://github.com/{owner}/dreamcut.git"
+    "url": "git+https://github.com/Zhou38551/Dreamcut.git"
   },
-  "homepage": "https://github.com/{owner}/dreamcut#readme",
+  "homepage": "https://github.com/Zhou38551/Dreamcut#readme",
   "bugs": {
-    "url": "https://github.com/{owner}/dreamcut/issues"
+    "url": "https://github.com/Zhou38551/Dreamcut/issues"
   },
   "author": "DreamCut Contributors",
   "packageManager": "pnpm@9.0.0",
