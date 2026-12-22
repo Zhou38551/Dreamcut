@@ -3,11 +3,9 @@
 
 import { useEffect } from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
+import Home from './pages/Home';
 
-/**
- * 临时占位页。
- * 真实页面写好后逐个替换，路由表本身不用改。
- */
+/** 临时占位页：真实界面写好后逐个替换 */
 function Placeholder({ title }: { title: string }) {
   return (
     <div className="placeholder">
@@ -18,7 +16,7 @@ function Placeholder({ title }: { title: string }) {
 }
 
 export default function App() {
-  // 启动时套用主题与界面缩放
+  // 启动时套用主题、主题色、缩放与动效开关
   useEffect(() => {
     let disposed = false;
 
@@ -40,7 +38,7 @@ export default function App() {
         root.dataset.animations = s.animations ? 'on' : 'off';
         root.style.fontSize = `${16 * s.uiScale}px`;
       } catch {
-        // 读取失败时保持默认深色主题，不阻断启动
+        // 读取失败保持默认深色主题，不阻断启动
       }
     })();
 
@@ -50,25 +48,14 @@ export default function App() {
   }, []);
 
   return (
-    <>
-      {/* 无边框窗口的拖动区域，后续由各界面标题栏接管 */}
-      <div className="drag-bar" />
-
-      <Routes>
-        <Route path="/" element={<Placeholder title="开始界面" />} />
-        <Route path="/drafts" element={<Placeholder title="草稿界面" />} />
-        <Route path="/create" element={<Placeholder title="创建草稿" />} />
-        <Route
-          path="/editor/video/:id"
-          element={<Placeholder title="视频编辑" />}
-        />
-        <Route
-          path="/editor/image/:id"
-          element={<Placeholder title="图片编辑" />}
-        />
-        <Route path="/settings" element={<Placeholder title="设置" />} />
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
-    </>
+    <Routes>
+      <Route path="/" element={<Home />} />
+      <Route path="/drafts" element={<Placeholder title="草稿界面" />} />
+      <Route path="/create" element={<Placeholder title="创建草稿" />} />
+      <Route path="/editor/video/:id" element={<Placeholder title="视频编辑" />} />
+      <Route path="/editor/image/:id" element={<Placeholder title="图片编辑" />} />
+      <Route path="/settings" element={<Placeholder title="设置" />} />
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
   );
 }
