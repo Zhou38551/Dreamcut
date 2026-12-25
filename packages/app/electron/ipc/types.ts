@@ -131,3 +131,21 @@ export interface AppSettings {
   uiScale: 0.9 | 1 | 1.1;
   animations: boolean;
 }
+
+/** 固定目录，由主进程计算后下发给渲染进程 */
+export interface AppPaths {
+  drafts: string;
+  downloads: string;
+  cache: string;
+}
+
+/** GitHub Releases 检查更新结果 */
+export interface UpdateCheckResult {
+  current: string;
+  latest: string;
+  hasUpdate: boolean;
+  name: string;
+  notes: string;
+  url: string;
+  publishedAt: string;
+}
