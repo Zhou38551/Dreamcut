@@ -5,8 +5,8 @@ import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button, useToast } from '@dreamcut/ui';
 import type { AppSettings, ProjectSummary } from '../../../electron/ipc/types';
+import { WindowControls } from '../../components/layout/WindowControls';
 import { Logo } from './components/Logo';
-import { WindowControls } from './components/WindowControls';
 import { TileGroup } from './components/TileGroup';
 import { TileFlip } from './components/TileFlip';
 import { MetroTile } from './components/MetroTile';
@@ -156,4 +156,63 @@ export default function Home() {
                     ))}
                   </ul>
                 ) : (
-     
+                  <p className="tile-back__empty">暂无草稿</p>
+                )}
+                <div className="tile-back__actions">
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    block
+                    onClick={() => navigate('/drafts')}
+                  >
+                    全部草稿
+                  </Button>
+                </div>
+              </div>
+            }
+          />
+
+          {/* ③ 设置 */}
+          <TileFlip
+            front={
+              <MetroTile
+                icon={<GearIcon />}
+                title="设置"
+                subtitle="外观、素材、导出与快捷键"
+                hint="悬停快速切换外观"
+                onClick={() => navigate('/settings')}
+              />
+            }
+            back={
+              <div className="tile-back">
+                <span className="tile-back__label">快速外观</span>
+                <div className="tile-back__themes">
+                  <Button
+                    size="sm"
+                    variant={theme === 'dark' ? 'primary' : 'secondary'}
+                    onClick={() => void changeTheme('dark')}
+                  >
+                    深色
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant={theme === 'light' ? 'primary' : 'secondary'}
+                    onClick={() => void changeTheme('light')}
+                  >
+                    浅色
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant={theme === 'system' ? 'primary' : 'secondary'}
+                    onClick={() => void changeTheme('system')}
+                  >
+                    跟随系统
+                  </Button>
+                </div>
+                <div className="tile-back__actions">
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    block
+                    onClick={() => navigate('/settings')}
+         
