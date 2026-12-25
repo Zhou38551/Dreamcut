@@ -11,6 +11,9 @@ import type {
   AppPaths,
   AppSettings,
   CreateProjectInput,
+  ExportInput,
+  ExportProgress,
+  ExportStartResult,
   ImportResult,
   MediaFile,
   OpenPathTarget,
@@ -138,6 +141,24 @@ const api = {
 
     checkUpdate: (): Promise<UpdateCheckResult> =>
       ipcRenderer.invoke('app:check-update'),
+  },
+
+  /* ────────── 导出 ────────── */
+  exporter: {
+    /** 打开目录选择器，取消返回 null */
+    pickDir: (): Promise<string | null> => ipcRenderer.invoke('export:pick-dir'),
+
+    /** 启动导出，立即返回 taskId */
+    start: (input: ExportInput): Promise<ExportStartResult> =>
+      ipcRenderer.invoke('export:start', input),
+
+    /** 取消导出 */
+    cancel: (taskId: string): Promise<void> =>
+      ipcRenderer.invoke('export:cancel', taskId),
+
+    /** 订阅导出进度 */
+    onProgress: (cb: (progress: ExportProgress) => void): Unsubscribe =>
+      subscribe<ExportProgress>('export:progress', cb),
   },
 
   /* ────────── 窗口 ────────── */
