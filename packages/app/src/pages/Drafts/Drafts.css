@@ -16,7 +16,7 @@
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  padding: 0 var(--space-2) 0 var(--space-2);
+  padding: 0 var(--space-2);
   -webkit-app-region: drag;
 }
 .drafts__back {
@@ -71,6 +71,9 @@
 }
 .drafts__search input:focus {
   border-color: var(--accent);
+}
+.drafts__search input::placeholder {
+  color: var(--text-disabled);
 }
 .drafts__search-icon {
   position: absolute;
@@ -175,9 +178,6 @@
   line-height: 1.7;
   color: var(--text-secondary);
 }
-.drafts__confirm strong {
-  color: var(--text-primary);
-}
 
 /* ── 网格 ── */
 .draft-grid {
@@ -240,7 +240,6 @@
   background: rgba(0, 0, 0, 0.55);
   color: #fff;
   font-size: 10px;
-  backdrop-filter: blur(4px);
 }
 .draft-card__duration {
   position: absolute;
@@ -268,7 +267,9 @@
   background: rgba(0, 0, 0, 0.5);
   color: #fff;
   opacity: 0;
-  transition: opacity var(--dur-fast) var(--ease);
+  transition:
+    opacity var(--dur-fast) var(--ease),
+    background var(--dur-fast) var(--ease);
 }
 .draft-card:hover .draft-card__more,
 .draft-card__more:focus-visible {
@@ -300,7 +301,7 @@
   gap: 6px;
 }
 
-/* ── 列表 ── */
+/* ── 列表（6 列：缩略图 / 名称 / 类型 / 时长 / 时间 / 更多） ── */
 .draft-list {
   display: flex;
   flex-direction: column;
@@ -308,7 +309,7 @@
 }
 .draft-row {
   display: grid;
-  grid-template-columns: 64px minmax(0, 1fr) 72px 108px 24px;
+  grid-template-columns: 64px minmax(0, 1fr) 56px 64px 96px 24px;
   align-items: center;
   gap: var(--space-3);
   padding: 6px var(--space-2);
@@ -335,7 +336,4 @@
   overflow: hidden;
   display: flex;
   align-items: center;
-  justify-content: center;
-  color: var(--text-disabled);
-}
-.draft-row
+  justify-content: 
