@@ -65,8 +65,9 @@ export default function Editor({ kind }: { kind: ProjectType }) {
   }, [project, reload, toast]);
 
   const onExport = useCallback(() => {
-    toast.show('导出功能尚未接入', { kind: 'error', duration: 1600 });
-  }, [toast]);
+    if (!project) return;
+    navigate(`/export/${project.id}`);
+  }, [navigate, project]);
 
   if (loading) {
     return (
