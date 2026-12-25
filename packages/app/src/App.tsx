@@ -4,6 +4,7 @@
 import { useEffect } from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import Home from './pages/Home';
+import Drafts from './pages/Drafts';
 
 /** 临时占位页：真实界面写好后逐个替换 */
 function Placeholder({ title }: { title: string }) {
@@ -50,7 +51,7 @@ export default function App() {
   return (
     <Routes>
       <Route path="/" element={<Home />} />
-      <Route path="/drafts" element={<Placeholder title="草稿界面" />} />
+      <Route path="/drafts" element={<Drafts />} />
       <Route path="/create" element={<Placeholder title="创建草稿" />} />
       <Route path="/editor/video/:id" element={<Placeholder title="视频编辑" />} />
       <Route path="/editor/image/:id" element={<Placeholder title="图片编辑" />} />
