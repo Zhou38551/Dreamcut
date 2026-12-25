@@ -1,7 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0
 // Copyright (c) 2026 DreamCut Contributors
 
-import { contextBridge, ipcRenderer, type IpcRendererEvent } from 'electron';
+import {
+  contextBridge,
+  ipcRenderer,
+  webUtils,
+  type IpcRendererEvent,
+} from 'electron';
 import type {
   AppPaths,
   AppSettings,
@@ -31,6 +36,16 @@ function subscribe<T>(channel: string, cb: (payload: T) => void): Unsubscribe {
 }
 
 const api = {
+  /* ────────── 文件 ────────── */
+  files: {
+    /**
+     * 拖拽文件取绝对路径。
+     * Electron 32+ 已移除 File.path，webUtils 是唯一可靠方式。
+     * 必须同步调用，不可放入异步回调后再取。
+     */
+    pathFor: (file: File): string => webUtils.getPathForFile(file),
+  },
+
   /* ────────── 草稿 ────────── */
   project: {
     list: (): Promise<ProjectSummary[]> => ipcRenderer.invoke('project:list'),
@@ -131,7 +146,8 @@ const api = {
     toggleMaximize: (): Promise<boolean> =>
       ipcRenderer.invoke('window:toggle-maximize'),
     close: (): Promise<void> => ipcRenderer.invoke('window:close'),
-    isMaximized: (): Promise<boolean> => ipcRenderer.invoke('window:is-maximized'),
+    isMaximized: (): Promise<boolean> =>
+      ipcRenderer.invoke('window:is-maximized'),
     onMaximizeChange: (cb: (maximized: boolean) => void): Unsubscribe =>
       subscribe<boolean>('window:maximize-change', cb),
   },
