@@ -13,6 +13,7 @@ export interface DraftListProps {
   onMenu: (draft: ProjectSummary, x: number, y: number) => void;
 }
 
+/** 列表视图：缩略图 / 名称 / 类型 / 时长 / 更新时间 / 更多 */
 export function DraftList({ drafts, onOpen, onMenu }: DraftListProps) {
   return (
     <div className="draft-list">
@@ -28,17 +29,20 @@ export function DraftList({ drafts, onOpen, onMenu }: DraftListProps) {
   );
 }
 
-function DraftRow({
-  draft,
-  onOpen,
-  onMenu,
-}: {
+interface DraftRowProps {
   draft: ProjectSummary;
   onOpen: (draft: ProjectSummary) => void;
   onMenu: (draft: ProjectSummary, x: number, y: number) => void;
-}) {
+}
+
+function DraftRow({ draft, onOpen, onMenu }: DraftRowProps) {
   const [coverFailed, setCoverFailed] = useState(false);
   const showCover = Boolean(draft.cover) && !coverFailed;
+
+  const openMenuAt = (el: HTMLElement) => {
+    const rect = el.getBoundingClientRect();
+    onMenu(draft, rect.right, rect.bottom + 4);
+  };
 
   return (
     <div
@@ -48,7 +52,10 @@ function DraftRow({
       title={draft.name}
       onClick={() => onOpen(draft)}
       onKeyDown={(e) => {
-        if (e.key === 'Enter') onOpen(draft);
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          onOpen(draft);
+        }
       }}
       onContextMenu={(e) => {
         e.preventDefault();
@@ -69,10 +76,13 @@ function DraftRow({
       </div>
 
       <span className="draft-row__name">{draft.name}</span>
+
       <span className="draft-row__type">
         {draft.type === 'video' ? '视频' : '图片'}
       </span>
+
       <span className="draft-row__dur">{formatDuration(draft.duration)}</span>
+
       <span className="draft-row__time">
         {formatRelativeTime(draft.updatedAt)}
       </span>
@@ -83,8 +93,7 @@ function DraftRow({
         aria-label="更多操作"
         onClick={(e) => {
           e.stopPropagation();
-          const rect = e.currentTarget.getBoundingClientRect();
-          onMenu(draft, rect.right, rect.bottom + 4);
+          openMenuAt(e.currentTarget);
         }}
       >
         <MoreIcon />
