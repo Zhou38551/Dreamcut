@@ -7,18 +7,9 @@ import Home from './pages/Home';
 import Drafts from './pages/Drafts';
 import Create from './pages/Create';
 import Editor from './pages/Editor';
+import Export from './pages/Export';
 import Settings from './pages/Settings';
 import { applyAppearance } from './utils/theme';
-
-/** 临时占位页：真实界面写好后逐个替换 */
-function Placeholder({ title }: { title: string }) {
-  return (
-    <div className="placeholder">
-      <h1>{title}</h1>
-      <p>该界面尚未实现</p>
-    </div>
-  );
-}
 
 export default function App() {
   useEffect(() => {
@@ -47,6 +38,7 @@ export default function App() {
       <Route path="/settings" element={<Settings />} />
       <Route path="/editor/video/:id" element={<Editor kind="video" />} />
       <Route path="/editor/image/:id" element={<Editor kind="image" />} />
+      <Route path="/export/:id" element={<Export />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );
