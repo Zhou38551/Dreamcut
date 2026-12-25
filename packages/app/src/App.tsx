@@ -6,6 +6,7 @@ import { Routes, Route, Navigate } from 'react-router-dom';
 import Home from './pages/Home';
 import Drafts from './pages/Drafts';
 import Create from './pages/Create';
+import Editor from './pages/Editor';
 import Settings from './pages/Settings';
 import { applyAppearance } from './utils/theme';
 
@@ -44,14 +45,8 @@ export default function App() {
       <Route path="/drafts" element={<Drafts />} />
       <Route path="/create" element={<Create />} />
       <Route path="/settings" element={<Settings />} />
-      <Route
-        path="/editor/video/:id"
-        element={<Placeholder title="视频编辑" />}
-      />
-      <Route
-        path="/editor/image/:id"
-        element={<Placeholder title="图片编辑" />}
-      />
+      <Route path="/editor/video/:id" element={<Editor kind="video" />} />
+      <Route path="/editor/image/:id" element={<Editor kind="image" />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );
