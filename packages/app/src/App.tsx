@@ -5,6 +5,7 @@ import { useEffect } from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import Home from './pages/Home';
 import Drafts from './pages/Drafts';
+import Create from './pages/Create';
 import Settings from './pages/Settings';
 import { applyAppearance } from './utils/theme';
 
@@ -41,8 +42,8 @@ export default function App() {
     <Routes>
       <Route path="/" element={<Home />} />
       <Route path="/drafts" element={<Drafts />} />
+      <Route path="/create" element={<Create />} />
       <Route path="/settings" element={<Settings />} />
-      <Route path="/create" element={<Placeholder title="创建草稿" />} />
       <Route
         path="/editor/video/:id"
         element={<Placeholder title="视频编辑" />}
