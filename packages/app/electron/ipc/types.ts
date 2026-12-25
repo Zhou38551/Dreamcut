@@ -155,3 +155,56 @@ export interface ParseResult {
   /** 失败原因 */
   error?: string;
 }
+
+/* ══════════════════ 导出 ══════════════════ */
+
+/** 导出预设 */
+export type ExportPreset = 'fast' | 'balanced' | 'quality';
+
+/** 导出进度 */
+export interface ExportProgress {
+  /** 对应任务 id */
+  taskId: string;
+  /** 0–100 */
+  percent: number;
+  /** 阶段描述，如「准备素材」「拼接片段」「写入文件」 */
+  stage: string;
+  /** 已处理毫秒 */
+  processedMs: number;
+  /** 总毫秒 */
+  totalMs: number;
+  /** 预估剩余秒数；未知为 -1 */
+  etaSec: number;
+}
+
+/** 导出入参 */
+export interface ExportInput {
+  projectId: string;
+  /** 输出目录绝对路径 */
+  outputDir: string;
+  /** 文件名，不含扩展名 */
+  fileName: string;
+  resolution: Resolution;
+  fps: FrameRate;
+  preset: ExportPreset;
+  /** 硬件加速开关 */
+  hardwareAcceleration: boolean;
+}
+
+/** 导出结果 */
+export interface ExportResult {
+  ok: boolean;
+  /** 成功时的输出文件绝对路径 */
+  outputPath?: string;
+  /** 失败原因 */
+  error?: string;
+  /** 输出文件字节数 */
+  size?: number;
+  /** 耗时毫秒 */
+  elapsedMs?: number;
+}
+
+/** 导出任务启动返回 */
+export interface ExportStartResult {
+  taskId: string;
+}
