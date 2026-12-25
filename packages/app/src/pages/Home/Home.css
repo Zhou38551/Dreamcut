@@ -32,33 +32,6 @@
   font-weight: 600;
   letter-spacing: 0.02em;
 }
-.home__windowctl {
-  display: flex;
-  gap: 2px;
-  -webkit-app-region: no-drag;
-}
-.home__winbtn {
-  width: 34px;
-  height: 28px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border: none;
-  border-radius: var(--radius-sm);
-  background: transparent;
-  color: var(--text-secondary);
-  font-size: 12px;
-  line-height: 1;
-  font-family: inherit;
-}
-.home__winbtn:hover {
-  background: var(--bg-hover);
-  color: var(--text-primary);
-}
-.home__winbtn.is-close:hover {
-  background: var(--danger);
-  color: #fff;
-}
 
 /* ── 主体 ── */
 .home__body {
@@ -248,4 +221,5 @@
 .tile-back__themes {
   display: flex;
   gap: 6px;
-  margin-top: var(--sp
+  margin-top: var(--space-3);
+}
