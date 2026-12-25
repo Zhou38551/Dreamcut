@@ -1,151 +1,157 @@
 // SPDX-License-Identifier: GPL-3.0
 // Copyright (c) 2026 DreamCut Contributors
 
-/* ───────────── 对话框 ───────────── */
+/* ══════════════════ 草稿 ══════════════════ */
 
-export interface DialogOpenOptions {
-  title?: string;
-  filters?: { name: string; extensions: string[] }[];
-  multiple?: boolean;
-}
+/** 草稿类型 */
+export type ProjectType = 'video' | 'image';
 
-/* ───────────── 草稿 ───────────── */
-
+/** 草稿列表项：主进程扫描 drafts 目录后返回，渲染层直接渲染 */
 export interface ProjectSummary {
+  /** 目录名，同时是 project.json 里的 id */
   id: string;
   name: string;
-  type: 'video' | 'image';
-  cover?: string;
-  duration?: number;
-  createdAt: number;
+  type: ProjectType;
+  /** 时长，毫秒；图片草稿为 0 */
+  duration: number;
+  /** 最后修改时间，毫秒时间戳 */
   updatedAt: number;
-}
-
-/* ───────────── 素材 ───────────── */
-
-export type SupportedPlatform =
-  | 'douyin'
-  | 'bilibili'
-  | 'kuaishou'
-  | 'xiaohongshu';
-
-export interface DownloadRequest {
-  url: string;
-  platform: SupportedPlatform;
-}
-
-/** 下载任务推送给渲染进程的精简负载（不依赖 core 的类型） */
-export interface DownloadProgressPayload {
-  id: string;
-  url: string;
-  platform: SupportedPlatform | 'unknown';
-  status:
-    | 'pending'
-    | 'parsing'
-    | 'downloading'
-    | 'extracting'
-    | 'done'
-    | 'failed'
-    | 'canceled';
-  /** 0 ~ 1 */
-  progress: number;
-  title?: string;
-  cover?: string;
-  duration?: number;
-  error?: {
-    code: 'parse_failed' | 'network_failed' | 'extract_failed' | 'unsupported_platform';
-    message: string;
-  };
+  /** 创建时间，毫秒时间戳 */
   createdAt: number;
+  /** cover.png 绝对路径，无封面为 null */
+  cover: string | null;
+  /** media/ 下素材数量 */
+  mediaCount: number;
 }
 
-/* ───────────── 导出 ───────────── */
-
-export interface ExportRequest {
-  projectId: string;
-  outputPath: string;
-  width: number;
-  height: number;
-  fps: number;
-  format: 'mp4' | 'mov' | 'gif';
-  videoBitrate: string;
-  useHardwareAccel: boolean;
+/** 新建草稿入参 */
+export interface CreateProjectInput {
+  name?: string;
+  type: ProjectType;
 }
 
-export interface ExportProgressPayload {
-  /** 0 ~ 1 */
-  ratio: number;
-  stage: 'preparing' | 'rendering' | 'encoding' | 'finalizing';
+/** 重命名入参 */
+export interface RenameProjectInput {
+  id: string;
+  name: string;
 }
 
-/* ───────────── 更新检查 ───────────── */
+/* ══════════════════ 设置 ══════════════════ */
 
-export interface UpdateInfo {
-  hasUpdate: boolean;
-  latestVersion: string;
-  currentVersion: string;
-  notes: string;
-  downloadPage: string;
-}
+/** 外观主题 */
+export type ThemeMode = 'system' | 'dark' | 'light';
 
-/* ───────────── 设置 ───────────── */
+/** 主题色 */
+export type AccentColor =
+  | 'blue'
+  | 'violet'
+  | 'green'
+  | 'orange'
+  | 'pink'
+  | 'gray';
 
+/** 导出分辨率 */
+export type Resolution = '720p' | '1080p' | '4k';
+
+/** 帧率 */
+export type FrameRate = 24 | 25 | 30 | 50 | 60;
+
+/** 应用设置：主进程持久化到 userData/settings.json */
 export interface AppSettings {
-  /* 通用 */
-  language: 'zh-CN' | 'en-US';
-  startupPage: 'home' | 'recent';
-  closeAction: 'tray' | 'quit';
-  checkUpdateOnLaunch: boolean;
-  launchAtLogin: boolean;
-
-  /* 草稿 */
-  autoSaveInterval: 0 | 60 | 180 | 300;
-  thumbnailQuality: 'low' | 'medium' | 'high';
-  recentDraftCount: 10 | 20 | 50;
-
-  /* 素材 */
-  allowUrlDownload: boolean;
-  showCopyrightNotice: boolean;
-  downloadSavePath: string;
-  cacheLimitGB: 5 | 10 | 20 | 50;
-  copyMediaIntoDraft: boolean;
-
-  /* 编辑 */
-  defaultAspect: '9:16' | '16:9' | '1:1' | '4:3';
-  defaultFps: 24 | 25 | 30 | 60;
-  timelineSnap: boolean;
-  snapStrength: number;
-  wheelAction: 'zoom' | 'scroll';
-  defaultTrackCount: number;
-
-  /* 导出 */
-  defaultResolution: '720p' | '1080p' | '4k';
-  defaultBitrate: 'recommended' | 'high' | 'custom';
-  defaultFormat: 'mp4' | 'mov' | 'gif';
-  defaultEncoder: 'software' | 'hardware';
-  openFolderAfterExport: boolean;
-
-  /* 外观 */
-  theme: 'dark' | 'light' | 'system';
-  accentColor: 'orange' | 'blue' | 'teal';
-  uiScale: 0.9 | 1 | 1.1;
+  theme: ThemeMode;
+  accentColor: AccentColor;
+  /** 界面缩放，1 为标准 */
+  uiScale: number;
   animations: boolean;
+  /** 是否启用第三方链接解析 */
+  parserEnabled: boolean;
+  hardwareAcceleration: boolean;
+  defaultResolution: Resolution;
+  defaultFps: FrameRate;
 }
 
-/** 固定目录，由主进程计算后下发给渲染进程 */
+/** 设置更新入参：任意子集 */
+export type SettingsPatch = Partial<AppSettings>;
+
+/* ══════════════════ 目录与版本 ══════════════════ */
+
+/** 三处固定目录，主进程计算后下发 */
 export interface AppPaths {
   drafts: string;
   downloads: string;
   cache: string;
 }
 
+/** 可被「打开」的目录键 */
+export type OpenPathTarget = 'drafts' | 'downloads' | 'cache';
+
 /** GitHub Releases 检查更新结果 */
 export interface UpdateCheckResult {
+  /** 当前版本，如 0.1.0 */
   current: string;
+  /** 远端最新版本，已去掉 v 前缀 */
   latest: string;
   hasUpdate: boolean;
+  /** Release 标题 */
   name: string;
+  /** Release 正文，已截断 */
   notes: string;
+  /** 发布页地址 */
   url: string;
+  /** 发布时间，ISO 字符串；无则空串 */
   publishedAt: string;
+}
+
+/* ══════════════════ 素材 ══════════════════ */
+
+/** 素材种类 */
+export type MediaKind = 'video' | 'audio' | 'image';
+
+/** 素材文件 */
+export interface MediaFile {
+  /** 文件标识，等于 media/ 下的文件名 */
+  id: string;
+  /** 原始文件名 */
+  name: string;
+  kind: MediaKind;
+  /** 绝对路径 */
+  path: string;
+  /** 字节 */
+  size: number;
+  /** 时长毫秒；图片与未知为 0 */
+  duration: number;
+  /** 来源：本地导入或链接下载 */
+  source: 'local' | 'url';
+  /** 链接来源时的原始地址 */
+  sourceUrl?: string;
+}
+
+/** 素材导入结果 */
+export interface ImportResult {
+  /** 成功写入 media/ 的文件 */
+  files: MediaFile[];
+  /** 因格式不支持、体积超限等被跳过 */
+  skipped: { name: string; reason: string }[];
+}
+
+/** 链接解析进度 */
+export interface ParseProgress {
+  /** 对应任务 id */
+  taskId: string;
+  /** 0–100；-1 表示未知总长 */
+  percent: number;
+  /** 阶段描述，如「解析页面」「下载音频」「转码」 */
+  stage: string;
+  /** 已完成字节 */
+  received: number;
+  /** 总字节；未知为 0 */
+  total: number;
+}
+
+/** 链接解析结果 */
+export interface ParseResult {
+  ok: boolean;
+  file?: MediaFile;
+  /** 失败原因 */
+  error?: string;
 }
