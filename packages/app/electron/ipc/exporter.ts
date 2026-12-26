@@ -11,7 +11,6 @@ import type {
   ExportResult,
   ExportPreset,
   Resolution,
-  FrameRate,
 } from './types';
 
 /** ffmpeg 二进制路径：打包后走 resources/bin，开发态走仓库 resources/bin */
@@ -35,7 +34,7 @@ const PRESET_CRF: Record<ExportPreset, number> = {
   quality: 18,
 };
 
-/** 进度计算：从 ffmpeg 的 time= 输出里取已处理时长 */
+/** 从 ffmpeg 的 time= 输出里取已处理毫秒 */
 function parseTimeMs(line: string): number | null {
   const m = line.match(/time=(\d+):(\d+):(\d+)\.(\d+)/);
   if (!m) return null;
@@ -46,20 +45,19 @@ function parseTimeMs(line: string): number | null {
   return h * 3600_000 + min * 60_000 + s * 1000 + cs * 10;
 }
 
-/** 确保输出目录存在 */
 async function ensureDir(dir: string): Promise<void> {
   await fs.mkdir(dir, { recursive: true });
 }
 
+export type ProgressFn = (progress: ExportProgress) => void;
+export type DoneFn = (result: ExportResult) => void;
+
 export interface ExportRunner {
-  start: (
-    input: ExportInput,
-    onProgress: (p: ExportProgress) => void,
-  ) => Promise<ExportResult>;
+  /** 启动导出；进度与结果均通过回调送出，函数本身在任务结束时返回 */
+  start: (input: ExportInput, onProgress: ProgressFn, onDone: DoneFn) => Promise<void>;
   cancel: (taskId: string) => void;
 }
 
-/** 创建导出运行器，内部维护 taskId → 子进程 的映射 */
 export function createExportRunner(): ExportRunner {
   const running = new Map<string, ChildProcessWithoutNullStreams>();
 
@@ -76,8 +74,9 @@ export function createExportRunner(): ExportRunner {
 
   const start = async (
     input: ExportInput,
-    onProgress: (p: ExportProgress) => void,
-  ): Promise<ExportResult> => {
+    onProgress: ProgressFn,
+    onDone: DoneFn,
+  ): Promise<void> => {
     const startedAt = Date.now();
     const taskId = input.projectId;
 
@@ -85,10 +84,8 @@ export function createExportRunner(): ExportRunner {
     try {
       await fs.access(ffmpeg);
     } catch {
-      return {
-        ok: false,
-        error: `未找到 ffmpeg，请确认 ${ffmpeg} 存在`,
-      };
+      onDone({ ok: false, error: `未找到 ffmpeg，请确认 ${ffmpeg} 存在` });
+      return;
     }
 
     const draftsRoot = path.join(
@@ -105,11 +102,13 @@ export function createExportRunner(): ExportRunner {
       const project = JSON.parse(raw) as { duration?: number };
       totalMs = project.duration ?? 0;
     } catch {
-      return { ok: false, error: '读取草稿失败，无法导出' };
+      onDone({ ok: false, error: '读取草稿失败，无法导出' });
+      return;
     }
 
     if (totalMs <= 0) {
-      return { ok: false, error: '草稿时长为 0，没有可导出的内容' };
+      onDone({ ok: false, error: '草稿时长为 0，没有可导出的内容' });
+      return;
     }
 
     const { w, h } = RES_SIZE[input.resolution];
@@ -121,21 +120,22 @@ export function createExportRunner(): ExportRunner {
       `${input.fileName.replace(/[\\/:*?"<>|]/g, '_')}.mp4`,
     );
 
-    /* 骨架阶段的导出命令：把草稿里第一个视频素材按目标规格转码一次。
+    /* 骨架阶段的导出：取草稿 media/ 下第一个视频素材，按目标规格转码一次。
        真实多轨合成接入后，这里换成 filter_complex 拼接。 */
-    const firstMediaPath = path.join(draftsRoot, 'media');
+    const mediaDir = path.join(draftsRoot, 'media');
     let source = '';
     try {
-      const files = await fs.readdir(firstMediaPath);
+      const files = await fs.readdir(mediaDir);
       const videoExt = /\.(mp4|mov|mkv|webm|avi)$/i;
-      source = files.find((f) => videoExt.test(f)) ?? '';
-      if (source) source = path.join(firstMediaPath, source);
+      const found = files.find((f) => videoExt.test(f)) ?? '';
+      if (found) source = path.join(mediaDir, found);
     } catch {
       // 目录不存在按无素材处理
     }
 
     if (!source) {
-      return { ok: false, error: '草稿内没有可导出的视频素材' };
+      onDone({ ok: false, error: '草稿内没有可导出的视频素材' });
+      return;
     }
 
     const args = [
@@ -165,13 +165,14 @@ export function createExportRunner(): ExportRunner {
       outputPath,
     ];
 
-    return await new Promise<ExportResult>((resolve) => {
+    await new Promise<void>((resolve) => {
       let settled = false;
       const finish = (r: ExportResult) => {
         if (settled) return;
         settled = true;
         running.delete(taskId);
-        resolve(r);
+        onDone(r);
+        resolve();
       };
 
       let child: ChildProcessWithoutNullStreams;
@@ -187,7 +188,6 @@ export function createExportRunner(): ExportRunner {
 
       running.set(taskId, child);
 
-      let lastMs = 0;
       let buffer = '';
 
       child.stdout.setEncoding('utf8');
@@ -202,12 +202,13 @@ export function createExportRunner(): ExportRunner {
             : parseTimeMs(line);
 
           if (ms === null || Number.isNaN(ms)) continue;
-          lastMs = ms;
 
           const percent = Math.min(99, Math.round((ms / totalMs) * 100));
           const elapsed = (Date.now() - startedAt) / 1000;
           const etaSec =
-            percent > 2 ? Math.max(0, Math.round((elapsed / percent) * (100 - percent))) : -1;
+            percent > 2
+              ? Math.max(0, Math.round((elapsed / percent) * (100 - percent)))
+              : -1;
 
           onProgress({
             taskId,
@@ -222,7 +223,7 @@ export function createExportRunner(): ExportRunner {
 
       child.stderr.setEncoding('utf8');
       child.stderr.on('data', () => {
-        // 错误详情统一在 close 事件里取 exitCode 判定，此处不重复上报
+        // 详情由 close 的 exitCode 判定，此处不重复上报
       });
 
       child.on('error', (e) => {
@@ -234,10 +235,7 @@ export function createExportRunner(): ExportRunner {
 
         if (code !== 0) {
           await fs.rm(outputPath, { force: true }).catch(() => undefined);
-          finish({
-            ok: false,
-            error: `导出失败，ffmpeg 退出码 ${code}`,
-          });
+          finish({ ok: false, error: `导出失败，ffmpeg 退出码 ${code}` });
           return;
         }
 
