@@ -13,6 +13,7 @@ import type {
   CreateProjectInput,
   ExportInput,
   ExportProgress,
+  ExportResult,
   ExportStartResult,
   ImportResult,
   MediaFile,
@@ -26,7 +27,6 @@ import type {
   UpdateCheckResult,
 } from '../ipc/types';
 
-/** 取消订阅 */
 export type Unsubscribe = () => void;
 
 /** 统一的事件订阅封装，返回取消函数 */
@@ -65,49 +65,36 @@ const api = {
     duplicate: (id: string): Promise<ProjectSummary> =>
       ipcRenderer.invoke('project:duplicate', id),
 
-    /** 移入系统回收站，返回是否成功 */
     remove: (id: string): Promise<boolean> =>
       ipcRenderer.invoke('project:remove', id),
 
-    /** 在文件管理器中定位草稿目录 */
     reveal: (id: string): Promise<void> =>
       ipcRenderer.invoke('project:reveal', id),
 
-    /** 读取草稿默认名称，如「未命名草稿 3」 */
     suggestName: (type: ProjectType): Promise<string> =>
       ipcRenderer.invoke('project:suggest-name', type),
   },
 
   /* ────────── 素材 ────────── */
   media: {
-    /** 打开文件选择器并导入到指定草稿 */
     pickAndImport: (projectId: string): Promise<ImportResult> =>
       ipcRenderer.invoke('media:pick-and-import', projectId),
 
-    /** 通过拖拽得到的绝对路径导入 */
-    importPaths: (
-      projectId: string,
-      paths: string[],
-    ): Promise<ImportResult> =>
+    importPaths: (projectId: string, paths: string[]): Promise<ImportResult> =>
       ipcRenderer.invoke('media:import-paths', projectId, paths),
 
-    /** 新建草稿时先导入到临时暂存区 */
     importToStaging: (paths: string[]): Promise<ImportResult> =>
       ipcRenderer.invoke('media:import-staging', paths),
 
-    /** 列出草稿已有素材 */
     list: (projectId: string): Promise<MediaFile[]> =>
       ipcRenderer.invoke('media:list', projectId),
 
-    /** 从链接下载音频 */
     parseUrl: (projectId: string, url: string): Promise<ParseResult> =>
       ipcRenderer.invoke('media:parse-url', projectId, url),
 
-    /** 取消进行中的下载 */
     cancel: (taskId: string): Promise<void> =>
       ipcRenderer.invoke('media:cancel', taskId),
 
-    /** 订阅下载进度 */
     onProgress: (cb: (progress: ParseProgress) => void): Unsubscribe =>
       subscribe<ParseProgress>('media:progress', cb),
   },
@@ -128,15 +115,12 @@ const api = {
 
     getPaths: (): Promise<AppPaths> => ipcRenderer.invoke('app:get-paths'),
 
-    /** 打开目录，成功返回空字符串，失败返回错误描述 */
     openPath: (target: OpenPathTarget): Promise<string> =>
       ipcRenderer.invoke('app:open-path', target),
 
-    /** 仅在 https / http 下放行 */
     openExternal: (url: string): Promise<void> =>
       ipcRenderer.invoke('app:open-external', url),
 
-    /** 清理缓存，返回释放字节数 */
     clearCache: (): Promise<number> => ipcRenderer.invoke('app:clear-cache'),
 
     checkUpdate: (): Promise<UpdateCheckResult> =>
@@ -159,6 +143,10 @@ const api = {
     /** 订阅导出进度 */
     onProgress: (cb: (progress: ExportProgress) => void): Unsubscribe =>
       subscribe<ExportProgress>('export:progress', cb),
+
+    /** 订阅导出完成 / 失败 */
+    onDone: (cb: (result: ExportResult) => void): Unsubscribe =>
+      subscribe<ExportResult>('export:done', cb),
   },
 
   /* ────────── 窗口 ────────── */
