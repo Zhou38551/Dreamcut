@@ -3,6 +3,7 @@
 
 import { registerProjectIpc } from './project';
 import { registerMediaIpc } from './media';
+import { registerDraftIpc } from './draft-handler';
 import { registerSettingsIpc } from './settings';
 import { registerAppIpc } from './app';
 import { registerWindowIpc } from './window';
@@ -12,6 +13,7 @@ import { registerExportIpc } from './export-handler';
 export function registerAllIpc(): void {
   registerProjectIpc();
   registerMediaIpc();
+  registerDraftIpc();
   registerSettingsIpc();
   registerAppIpc();
   registerWindowIpc();
