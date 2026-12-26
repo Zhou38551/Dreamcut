@@ -20,7 +20,6 @@ export type Selection =
   | { kind: 'track'; trackId: string }
   | null;
 
-/** 编辑器内部使用的草稿结构（骨架阶段只读 project.json 的最小集合） */
 export interface EditorProject {
   id: string;
   name: string;
@@ -29,7 +28,6 @@ export interface EditorProject {
   duration: number;
   /** 素材池 */
   media: MediaFile[];
-  /** 时间轴轨道。骨架阶段仅一条主轨 */
   tracks: EditorTrack[];
 }
 
@@ -42,11 +40,15 @@ export interface EditorTrack {
 
 export interface EditorClip {
   id: string;
-  /** 关联 media[].id，可为空（占位片段） */
+  /** 关联 media[].id */
   mediaId: string | null;
+  /** 素材绝对路径，渲染缩略图与预览用 */
+  mediaPath: string;
   name: string;
   /** 轨道内起始毫秒 */
   start: number;
   /** 片段时长毫秒 */
   duration: number;
+  /** 源素材入点毫秒 */
+  inPoint: number;
 }
