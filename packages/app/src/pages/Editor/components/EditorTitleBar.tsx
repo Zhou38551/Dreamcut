@@ -4,14 +4,16 @@
 import { useEffect, useState } from 'react';
 import { Button } from '@dreamcut/ui';
 
-/** 编辑器专用 36px 工具条：返回 / 名称 / 保存状态 / 导出 / 窗口按钮 */
 export function EditorTitleBar({
   name,
+  saved,
   onBack,
   onRename,
   onExport,
 }: {
   name: string;
+  /** 右上角保存状态文案 */
+  saved: string;
   onBack: () => void;
   onRename: (name: string) => void;
   onExport: () => void;
@@ -77,7 +79,7 @@ export function EditorTitleBar({
         </button>
       )}
 
-      <span className="ed-titlebar__saved">已自动保存到草稿</span>
+      <span className="ed-titlebar__saved">{saved}</span>
       <div className="ed-titlebar__spacer" />
 
       <Button size="sm" variant="primary" onClick={onExport}>
@@ -120,7 +122,11 @@ export function EditorTitleBar({
           onClick={() => void window.api.window.close()}
         >
           <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true">
-            <path d="M2.5 2.5l5 5M7.5 2.5l-5 5" stroke="currentColor" strokeWidth="1.2" />
+            <path
+              d="M2.5 2.5l5 5M7.5 2.5l-5 5"
+              stroke="currentColor"
+              strokeWidth="1.2"
+            />
           </svg>
         </button>
       </div>
