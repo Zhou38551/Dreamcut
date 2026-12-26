@@ -1,121 +1,214 @@
 // SPDX-License-Identifier: GPL-3.0
 // Copyright (c) 2026 DreamCut Contributors
 
-import { useCallback } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { Button, useToast } from '@dreamcut/ui';
-import { WindowControls } from '../../components/layout/WindowControls';
-import { ExportOptions } from './components/ExportOptions';
-import { ExportProgressView } from './components/ExportProgressView';
-import { useExport } from './useExport';
+import { Button, Select, useToast } from '@dreamcut/ui';
+import { formatDuration } from '../../utils/format';
+import { useExport } from './hooks/useExport';
 import './Export.css';
+
+const PRESETS = [
+  { label: '1080p · 30fps', width: 1920, height: 1080, fps: 30 },
+  { label: '1080p · 60fps', width: 1920, height: 1080, fps: 60 },
+  { label: '720p · 30fps', width: 1280, height: 720, fps: 30 },
+  { label: '4K · 30fps', width: 3840, height: 2160, fps: 30 },
+] as const;
+
+const BITRATE_PRESETS = [
+  { label: '高画质（12 Mbps）', video: 12000, audio: 192 },
+  { label: '标准（8 Mbps）', video: 8000, audio: 160 },
+  { label: '省空间（4 Mbps）', video: 4000, audio: 128 },
+] as const;
 
 export default function Export() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const toast = useToast();
 
-  const projectId = id ?? '';
-  const { form, state, patch, pickDir, start, cancel, reset } = useExport(
-    projectId,
-    '未命名草稿',
-  );
+  const [presetIndex, setPresetIndex] = useState(0);
+  const [bitrateIndex, setBitrateIndex] = useState(1);
+  const [output, setOutput] = useState('');
+  const [draftName, setDraftName] = useState('草稿');
+  const [totalMs, setTotalMs] = useState(0);
 
-  const running = state.phase === 'running';
-  const finished = state.phase === 'done' || state.phase === 'error';
+  const {
+    state,
+    percent,
+    stage,
+    error,
+    resultPath,
+    start,
+    cancel,
+    reset,
+  } = useExport(id);
 
-  const handleStart = useCallback(async () => {
-    const result = await start();
-    if (result && !result.ok) {
-      toast.show(result.error ?? '导出失败', { kind: 'error' });
+  /** 读取草稿信息，生成默认输出名 */
+  useEffect(() => {
+    if (!id) return;
+    let disposed = false;
+
+    void (async () => {
+      const loaded = await window.api.draft.load(id);
+      if (disposed) return;
+      if (loaded.ok && loaded.draft) {
+        setDraftName(loaded.draft.name);
+        setTotalMs(loaded.draft.duration);
+      }
+
+      const dir = await window.api.files.join(
+        (await window.api.app.info()).downloadRoot,
+        'DreamCut',
+        'media',
+      );
+      const safe = (loaded.draft?.name ?? '草稿').replace(/[\\/:*?"<>|]/g, '_');
+      if (disposed) return;
+      setOutput(await window.api.files.join(dir, `${safe}.mp4`));
+    })();
+
+    return () => {
+      disposed = true;
+    };
+  }, [id]);
+
+  const preset = PRESETS[presetIndex];
+  const bitrate = BITRATE_PRESETS[bitrateIndex];
+
+  const handlePickOutput = useCallback(async () => {
+    const picked = await window.api.files.saveAs({
+      defaultPath: output,
+      filters: [{ name: 'MP4 视频', extensions: ['mp4'] }],
+    });
+    if (picked) setOutput(picked);
+  }, [output]);
+
+  const handleStart = useCallback(() => {
+    if (!id) return;
+    if (!output.trim()) {
+      toast.show('请先选择输出位置', { kind: 'error' });
+      return;
     }
-  }, [start, toast]);
+    void start({
+      draftId: id,
+      output,
+      width: preset.width,
+      height: preset.height,
+      fps: preset.fps,
+      videoBitrate: bitrate.video,
+      audioBitrate: bitrate.audio,
+    });
+  }, [bitrate, id, output, preset, start, toast]);
 
-  const handleOpenFolder = useCallback(async () => {
-    try {
-      const err = await window.api.app.openPath('downloads');
-      if (err) toast.show(err, { kind: 'error' });
-    } catch {
-      toast.show('无法打开目录', { kind: 'error' });
-    }
-  }, [toast]);
+  const running = state === 'running';
 
   return (
     <div className="ex">
-      <header className="ex__titlebar">
-        <Button
-          size="sm"
-          variant="ghost"
-          disabled={running}
-          onClick={() => navigate(`/editor/video/${projectId}`)}
-        >
-          返回编辑器
+      <header className="ex-head">
+        <Button size="sm" variant="ghost" onClick={() => navigate(`/editor/${id}`)}>
+          返回编辑
         </Button>
-        <h1 className="ex__title">导出</h1>
-        <div className="ex__spacer" />
-        <WindowControls />
+        <h1 className="ex-head__title">导出</h1>
+        <span className="ex-head__meta">
+          {draftName} · {formatDuration(totalMs)}
+        </span>
       </header>
 
-      <main className="ex__body">
-        <div className="ex__form">
-          <ExportOptions
-            form={form}
-            patch={patch}
-            onPickDir={() => void pickDir()}
-            disabled={running}
-          />
-        </div>
-
-        <div className="ex__stage-wrap">
-          <ExportProgressView progress={state.progress} result={state.result} />
-        </div>
-      </main>
-
-      <footer className="ex__foot">
-        <span className="ex__summary">
-          {running
-            ? '导出进行中，可随时取消'
-            : finished
-              ? '可调整参数后重新导出'
-              : '参数将按当前设置写入 mp4 文件'}
-        </span>
-        <div className="ex__actions">
-          {running ? (
-            <Button size="md" variant="secondary" onClick={() => void cancel()}>
-              取消导出
+      <div className="ex-body">
+        <section className="ex-card">
+          <h2 className="ex-card__title">输出位置</h2>
+          <div className="ex-row">
+            <input
+              className="ex-input"
+              value={output}
+              readOnly
+              placeholder="尚未选择"
+            />
+            <Button size="sm" variant="secondary" disabled={running} onClick={() => void handlePickOutput()}>
+              选择
             </Button>
-          ) : finished ? (
-            <>
+          </div>
+        </section>
+
+        <section className="ex-card">
+          <h2 className="ex-card__title">分辨率</h2>
+          <Select
+            value={String(presetIndex)}
+            disabled={running}
+            onChange={(v) => setPresetIndex(Number(v))}
+            options={PRESETS.map((p, i) => ({ value: String(i), label: p.label }))}
+          />
+        </section>
+
+        <section className="ex-card">
+          <h2 className="ex-card__title">画质</h2>
+          <Select
+            value={String(bitrateIndex)}
+            disabled={running}
+            onChange={(v) => setBitrateIndex(Number(v))}
+            options={BITRATE_PRESETS.map((p, i) => ({
+              value: String(i),
+              label: p.label,
+            }))}
+          />
+        </section>
+
+        <section className="ex-card">
+          <h2 className="ex-card__title">进度</h2>
+
+          <div className="ex-progress">
+            <div
+              className="ex-progress__bar"
+              data-state={state}
+              style={{ width: `${percent}%` }}
+            />
+          </div>
+
+          <p className="ex-progress__text">
+            {state === 'idle' && '待开始'}
+            {running && `${stage || '导出中'} · ${percent}%`}
+            {state === 'done' && '导出完成'}
+            {state === 'failed' && (error || '导出失败')}
+          </p>
+
+          {state === 'done' && resultPath && (
+            <div className="ex-actions">
               <Button
-                size="md"
+                size="sm"
+                variant="secondary"
+                onClick={() => void window.api.files.showInFolder(resultPath)}
+              >
+                在文件夹中显示
+              </Button>
+              <Button
+                size="sm"
                 variant="ghost"
-                onClick={() => void handleOpenFolder()}
+                onClick={() => void window.api.files.openPath(resultPath)}
               >
-                打开目录
+                播放
               </Button>
-              <Button size="md" variant="secondary" onClick={reset}>
-                重新导出
-              </Button>
-            </>
-          ) : (
-            <>
-              <Button
-                size="md"
-                variant="ghost"
-                onClick={() => navigate(`/editor/video/${projectId}`)}
-              >
-                取消
-              </Button>
-              <Button
-                size="md"
-                variant="primary"
-                onClick={() => void handleStart()}
-              >
-                开始导出
-              </Button>
-            </>
+            </div>
           )}
-        </div>
+
+          {state === 'failed' && (
+            <div className="ex-actions">
+              <Button size="sm" variant="secondary" onClick={reset}>
+                重试
+              </Button>
+            </div>
+          )}
+        </section>
+      </div>
+
+      <footer className="ex-foot">
+        {running ? (
+          <Button size="sm" variant="secondary" onClick={cancel}>
+            取消导出
+          </Button>
+        ) : (
+          <Button size="sm" variant="primary" onClick={handleStart}>
+            {state === 'done' ? '再次导出' : '开始导出'}
+          </Button>
+        )}
       </footer>
     </div>
   );
