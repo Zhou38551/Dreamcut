@@ -1,210 +1,213 @@
 // SPDX-License-Identifier: GPL-3.0
 // Copyright (c) 2026 DreamCut Contributors
 
-/* ══════════════════ 草稿 ══════════════════ */
+/* ══════════════════ 草稿与素材结构 ══════════════════ */
+
+import type { DraftTrack } from '../../../../packages/core/src/project/schema';
 
 /** 草稿类型 */
 export type ProjectType = 'video' | 'image';
 
-/** 草稿列表项：主进程扫描 drafts 目录后返回，渲染层直接渲染 */
-export interface ProjectSummary {
-  /** 目录名，同时是 project.json 里的 id */
-  id: string;
-  name: string;
-  type: ProjectType;
-  /** 时长，毫秒；图片草稿为 0 */
-  duration: number;
-  /** 最后修改时间，毫秒时间戳 */
-  updatedAt: number;
-  /** 创建时间，毫秒时间戳 */
-  createdAt: number;
-  /** cover.png 绝对路径，无封面为 null */
-  cover: string | null;
-  /** media/ 下素材数量 */
-  mediaCount: number;
-}
-
-/** 新建草稿入参 */
-export interface CreateProjectInput {
-  name?: string;
-  type: ProjectType;
-}
-
-/** 重命名入参 */
-export interface RenameProjectInput {
-  id: string;
-  name: string;
-}
-
-/* ══════════════════ 设置 ══════════════════ */
-
-/** 外观主题 */
-export type ThemeMode = 'system' | 'dark' | 'light';
-
-/** 主题色 */
-export type AccentColor =
-  | 'blue'
-  | 'violet'
-  | 'green'
-  | 'orange'
-  | 'pink'
-  | 'gray';
-
-/** 导出分辨率 */
-export type Resolution = '720p' | '1080p' | '4k';
-
-/** 帧率 */
-export type FrameRate = 24 | 25 | 30 | 50 | 60;
-
-/** 应用设置：主进程持久化到 userData/settings.json */
-export interface AppSettings {
-  theme: ThemeMode;
-  accentColor: AccentColor;
-  /** 界面缩放，1 为标准 */
-  uiScale: number;
-  animations: boolean;
-  /** 是否启用第三方链接解析 */
-  parserEnabled: boolean;
-  hardwareAcceleration: boolean;
-  defaultResolution: Resolution;
-  defaultFps: FrameRate;
-}
-
-/** 设置更新入参：任意子集 */
-export type SettingsPatch = Partial<AppSettings>;
-
-/* ══════════════════ 目录与版本 ══════════════════ */
-
-/** 三处固定目录，主进程计算后下发 */
-export interface AppPaths {
-  drafts: string;
-  downloads: string;
-  cache: string;
-}
-
-/** 可被「打开」的目录键 */
-export type OpenPathTarget = 'drafts' | 'downloads' | 'cache';
-
-/** GitHub Releases 检查更新结果 */
-export interface UpdateCheckResult {
-  /** 当前版本，如 0.1.0 */
-  current: string;
-  /** 远端最新版本，已去掉 v 前缀 */
-  latest: string;
-  hasUpdate: boolean;
-  /** Release 标题 */
-  name: string;
-  /** Release 正文，已截断 */
-  notes: string;
-  /** 发布页地址 */
-  url: string;
-  /** 发布时间，ISO 字符串；无则空串 */
-  publishedAt: string;
-}
-
-/* ══════════════════ 素材 ══════════════════ */
-
-/** 素材种类 */
-export type MediaKind = 'video' | 'audio' | 'image';
-
-/** 素材文件 */
+/** media/ 目录下的单个素材条目 */
 export interface MediaFile {
-  /** 文件标识，等于 media/ 下的文件名 */
+  /** 唯一标识，同时是 media/ 下的文件名（不含扩展名） */
   id: string;
-  /** 原始文件名 */
+  /** 原始文件名，展示用 */
   name: string;
-  kind: MediaKind;
-  /** 绝对路径 */
+  /** 绝对路径，播放器与缩略图直读 */
   path: string;
-  /** 字节 */
+  /** 素材种类 */
+  kind: 'video' | 'audio' | 'image';
+  /** 字节数 */
   size: number;
-  /** 时长毫秒；图片与未知为 0 */
+  /** 时长毫秒，图片为 0 */
   duration: number;
-  /** 来源：本地导入或链接下载 */
-  source: 'local' | 'url';
-  /** 链接来源时的原始地址 */
-  sourceUrl?: string;
+  /** 宽，图片与视频有值 */
+  width: number;
+  /** 高 */
+  height: number;
+  /** 首次导入时间 */
+  createdAt: number;
 }
 
-/** 素材导入结果 */
-export interface ImportResult {
-  /** 成功写入 media/ 的文件 */
-  files: MediaFile[];
-  /** 因格式不支持、体积超限等被跳过 */
-  skipped: { name: string; reason: string }[];
+/* ══════════════════ 草稿列表 ══════════════════ */
+
+/** 草稿封面信息，列表页用 */
+export interface DraftSummary {
+  id: string;
+  name: string;
+  type: ProjectType;
+  duration: number;
+  createdAt: number;
+  updatedAt: number;
+  /** cover.png 的 file:// URL，未生成时为 null */
+  coverUrl: string | null;
 }
 
-/** 链接解析进度 */
-export interface ParseProgress {
-  /** 对应任务 id */
-  taskId: string;
-  /** 0–100；-1 表示未知总长 */
-  percent: number;
-  /** 阶段描述，如「解析页面」「下载音频」「转码」 */
-  stage: string;
-  /** 已完成字节 */
-  received: number;
-  /** 总字节；未知为 0 */
-  total: number;
-}
-
-/** 链接解析结果 */
-export interface ParseResult {
+/** 草稿列表 */
+export interface ListDraftsResult {
   ok: boolean;
-  file?: MediaFile;
-  /** 失败原因 */
   error?: string;
+  drafts: DraftSummary[];
+}
+
+/* ══════════════════ 草稿重命名 ══════════════════ */
+
+export interface RenamePayload {
+  id: string;
+  name: string;
+}
+
+export interface RenameResult {
+  ok: boolean;
+  error?: string;
+  /** 重命名后的名称，失败时为原名称 */
+  name: string;
+}
+
+/* ══════════════════ 素材导入 ══════════════════ */
+
+/** 从系统对话框选取并导入素材的入参 */
+export interface PickMediaPayload {
+  draftId: string;
+  /** 允许的扩展名，缺省用内置白名单 */
+  accept?: string[];
+}
+
+export interface PickMediaResult {
+  /** 成功入库的素材 */
+  files: MediaFile[];
+  /** 被跳过的文件名及原因 */
+  skipped: Array<{ name: string; reason: string }>;
+  /** 用户取消对话框 */
+  canceled: boolean;
+}
+
+/** 把已有文件路径直接导入（拖拽进窗口时用） */
+export interface ImportPathsPayload {
+  draftId: string;
+  paths: string[];
+}
+
+export type ImportPathsResult = PickMediaResult;
+
+/** 列出某个草稿的全部素材 */
+export interface ListMediaResult {
+  ok: boolean;
+  error?: string;
+  files: MediaFile[];
+}
+
+/** 删除素材 */
+export interface RemoveMediaPayload {
+  draftId: string;
+  mediaId: string;
+}
+
+export interface RemoveMediaResult {
+  ok: boolean;
+  error?: string;
+}
+
+/* ══════════════════ 草稿保存与读取 ══════════════════ */
+
+/** 保存草稿入参 */
+export interface SaveDraftPayload {
+  id: string;
+  name: string;
+  duration: number;
+  tracks: DraftTrack[];
+}
+
+/** 保存草稿结果 */
+export interface SaveDraftResult {
+  ok: boolean;
+  error?: string;
+  /** 落盘时间戳，用于界面判断「已保存」 */
+  updatedAt?: number;
+}
+
+/** 读取完整草稿结构 */
+export interface LoadDraftResult {
+  ok: boolean;
+  error?: string;
+  draft?: {
+    id: string;
+    name: string;
+    type: ProjectType;
+    duration: number;
+    tracks: DraftTrack[];
+  };
 }
 
 /* ══════════════════ 导出 ══════════════════ */
 
-/** 导出预设 */
-export type ExportPreset = 'fast' | 'balanced' | 'quality';
+export interface ExportStartPayload {
+  draftId: string;
+  /** 输出目标路径，需以 .mp4 结尾 */
+  output: string;
+  /** 分辨率 */
+  width: number;
+  height: number;
+  /** 帧率 */
+  fps: number;
+  /** 视频码率，单位 kbps */
+  videoBitrate: number;
+  /** 音频码率，单位 kbps */
+  audioBitrate: number;
+}
 
-/** 导出进度 */
-export interface ExportProgress {
-  /** 对应任务 id */
-  taskId: string;
-  /** 0–100 */
+export interface ExportProgressEvent {
+  draftId: string;
+  /** 0 - 100 */
   percent: number;
-  /** 阶段描述，如「准备素材」「拼接片段」「写入文件」 */
+  /** 当前阶段描述 */
   stage: string;
-  /** 已处理毫秒 */
-  processedMs: number;
-  /** 总毫秒 */
-  totalMs: number;
-  /** 预估剩余秒数；未知为 -1 */
-  etaSec: number;
 }
 
-/** 导出入参 */
-export interface ExportInput {
-  projectId: string;
-  /** 输出目录绝对路径 */
-  outputDir: string;
-  /** 文件名，不含扩展名 */
-  fileName: string;
-  resolution: Resolution;
-  fps: FrameRate;
-  preset: ExportPreset;
-  /** 硬件加速开关 */
-  hardwareAcceleration: boolean;
-}
-
-/** 导出结果 */
-export interface ExportResult {
+export interface ExportDoneEvent {
+  draftId: string;
   ok: boolean;
-  /** 成功时的输出文件绝对路径 */
-  outputPath?: string;
-  /** 失败原因 */
   error?: string;
-  /** 输出文件字节数 */
-  size?: number;
-  /** 耗时毫秒 */
-  elapsedMs?: number;
+  /** 成功时输出文件绝对路径 */
+  output?: string;
 }
 
-/** 导出任务启动返回 */
-export interface ExportStartResult {
-  taskId: string;
+/* ══════════════════ 设置 ══════════════════ */
+
+export interface AppSettings {
+  /** 草稿目录，空字符串表示用默认位置 */
+  draftRoot: string;
+  /** 下载目录 */
+  downloadRoot: string;
+  /** ffmpeg 可执行文件路径，空字符串表示用内置 resources/bin */
+  ffmpegPath: string;
+  /** ffprobe 可执行文件路径 */
+  ffprobePath: string;
+  /** 并发导出数 */
+  exportConcurrency: number;
+  /** 界面语言 */
+  locale: 'zh-CN' | 'en-US';
+}
+
+export interface SettingsResult {
+  ok: boolean;
+  error?: string;
+  settings: AppSettings;
+}
+
+/* ══════════════════ 应用信息 ══════════════════ */
+
+export interface AppInfo {
+  name: string;
+  version: string;
+  electron: string;
+  chrome: string;
+  node: string;
+  platform: NodeJS.Platform;
+  arch: string;
+  /** 草稿根目录绝对路径 */
+  draftRoot: string;
+  /** 下载根目录绝对路径 */
+  downloadRoot: string;
 }
