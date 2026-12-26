@@ -26,10 +26,13 @@ export function MediaPool({
   media,
   onImport,
   importing,
+  onAddToTimeline,
 }: {
   media: MediaFile[];
   onImport: () => void;
   importing: boolean;
+  /** 双击直接追加到时间轴末尾 */
+  onAddToTimeline: (file: MediaFile) => void;
 }) {
   return (
     <aside className="ed-pool">
@@ -50,11 +53,20 @@ export function MediaPool({
       ) : (
         <ul className="ed-pool__list">
           {media.map((file) => (
-            <li key={file.id} className="ed-pool__item">
+            <li
+              key={file.id}
+              className="ed-pool__item"
+              draggable
+              title={`${file.name}\n拖到时间轴，或双击追加`}
+              onDragStart={(e) => {
+                /* 只放 id，拖拽跨组件时不依赖对象序列化 */
+                e.dataTransfer.setData('application/x-dreamcut-media', file.id);
+                e.dataTransfer.effectAllowed = 'copy';
+              }}
+              onDoubleClick={() => onAddToTimeline(file)}
+            >
               <span className="ed-pool__icon">{iconFor(file.kind)}</span>
-              <span className="ed-pool__name" title={file.name}>
-                {file.name}
-              </span>
+              <span className="ed-pool__name">{file.name}</span>
               <span className="ed-pool__size">{sizeText(file.size)}</span>
             </li>
           ))}
