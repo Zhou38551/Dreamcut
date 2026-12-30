@@ -1,0 +1,52 @@
+/**
+ * Metro 主题：Windows Phone 风格
+ * 纯黑底、直角、零阴影、零边框、平涂磁贴、Segoe 字体
+ * 只在开始界面生效，进入编辑器必须切回 editor 主题
+ */
+[data-theme='metro'] {
+  --radius-sm: 0;
+  --radius-md: 0;
+  --radius-lg: 0;
+
+  --bg-base: #000000;
+  --bg-elevated: #000000;
+  --bg-panel: #000000;
+  --bg-hover: #161616;
+  --bg-active: #222222;
+
+  --border-subtle: transparent;
+  --border-strong: transparent;
+
+  --text-primary: #ffffff;
+  --text-secondary: #9e9e9e;
+  --text-disabled: #4a4a4a;
+
+  --accent: #00aba9;
+  --accent-hover: #00c2c0;
+  --accent-text: #000000;
+
+  --danger: #d80073;
+  --success: #a4c400;
+
+  --font-ui: 'Segoe UI', 'Selawik', 'Open Sans', 'Noto Sans SC', system-ui, sans-serif;
+  --font-mono: 'Cascadia Code', 'JetBrains Mono', monospace;
+
+  --shadow-panel: none;
+  --shadow-none: none;
+
+  --metro-unit: clamp(60px, 6.5vw, 84px);
+  --metro-gap: 12px;
+
+  /* WP 经典磁贴色 */
+  --tile-cyan: #00aba9;
+  --tile-magenta: #d80073;
+  --tile-lime: #a4c400;
+  --tile-mango: #f0a30a;
+  --tile-cobalt: #0050ef;
+  --tile-crimson: #a20025;
+  --tile-emerald: #008a00;
+  --tile-amber: #f0a30a;
+
+  background: #000000;
+  color: #ffffff;
+}
