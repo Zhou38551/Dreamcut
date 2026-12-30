@@ -1,0 +1,146 @@
+.dc-tile {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-start;
+  width: calc(var(--metro-unit) * 2);
+  height: calc(var(--metro-unit) * 2);
+  padding: var(--space-3);
+  background-color: var(--tile-cyan, #00aba9);
+  color: #ffffff;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  cursor: pointer;
+  text-align: left;
+  overflow: hidden;
+  background-size: cover;
+  background-position: center;
+  transition: transform 120ms linear, filter 120ms linear;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+
+.dc-tile:active:not(.dc-tile--disabled) {
+  transform: scale(0.98);
+}
+
+.dc-tile:hover:not(.dc-tile--disabled) {
+  filter: brightness(1.12);
+}
+
+.dc-tile--disabled {
+  cursor: not-allowed;
+  filter: grayscale(1);
+  opacity: 0.4;
+}
+
+/* 尺寸：使用 grid span，宽度由网格决定 */
+.dc-tile--small {
+  grid-column: span 1;
+  grid-row: span 1;
+  width: 100%;
+  height: 100%;
+}
+
+.dc-tile--medium {
+  grid-column: span 2;
+  grid-row: span 2;
+  width: 100%;
+  height: 100%;
+}
+
+.dc-tile--wide {
+  grid-column: span 4;
+  grid-row: span 2;
+  width: 100%;
+  height: 100%;
+}
+
+.dc-tile--large {
+  grid-column: span 4;
+  grid-row: span 4;
+  width: 100%;
+  height: 100%;
+}
+
+.dc-tile__content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  align-items: flex-start;
+}
+
+.dc-tile__icon {
+  display: inline-flex;
+  width: 32px;
+  height: 32px;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+}
+
+.dc-tile__icon svg {
+  width: 100%;
+  height: 100%;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  fill: none;
+}
+
+.dc-tile__label {
+  font-size: clamp(13px, 1.6vw, 17px);
+  font-weight: 300;
+  line-height: 1.2;
+  letter-spacing: 0.01em;
+  color: #ffffff;
+  text-transform: lowercase;
+  word-break: break-word;
+}
+
+.dc-tile--small .dc-tile__label {
+  font-size: clamp(11px, 1.2vw, 13px);
+}
+
+.dc-tile--wide .dc-tile__label,
+.dc-tile--large .dc-tile__label {
+  font-size: clamp(16px, 2.2vw, 24px);
+}
+
+.dc-tile__badge {
+  position: absolute;
+  top: var(--space-2);
+  right: var(--space-3);
+  z-index: 1;
+  font-size: clamp(18px, 2.4vw, 28px);
+  font-weight: 200;
+  line-height: 1;
+  color: rgba(255, 255, 255, 0.92);
+}
+
+/* 颜色 */
+.dc-tile--cyan { background-color: var(--tile-cyan, #00aba9); }
+.dc-tile--magenta { background-color: var(--tile-magenta, #d80073); }
+.dc-tile--lime { background-color: var(--tile-lime, #a4c400); }
+.dc-tile--mango { background-color: var(--tile-mango, #f0a30a); }
+.dc-tile--cobalt { background-color: var(--tile-cobalt, #0050ef); }
+.dc-tile--crimson { background-color: var(--tile-crimson, #a20025); }
+.dc-tile--emerald { background-color: var(--tile-emerald, #008a00); }
+.dc-tile--amber { background-color: var(--tile-amber, #f0a30a); }
+
+.dc-tile--none {
+  background-color: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.32);
+}
+
+.dc-tile--image .dc-tile__label {
+  background: rgba(0, 0, 0, 0.5);
+  padding: 2px 6px;
+}
+
+/* 编辑器主题下磁贴恢复圆角与悬停底色，避免影响其他页面 */
+[data-theme='editor'] .dc-tile {
+  border-radius: var(--radius-md);
+}
