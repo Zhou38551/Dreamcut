@@ -1,0 +1,120 @@
+.dc-home {
+  position: absolute;
+  inset: 0;
+  background: #000000;
+  color: #ffffff;
+  overflow: hidden;
+}
+
+/* Metro 横向 panning：纵向滚动，横向可溢出 */
+.dc-home__scroll {
+  height: 100%;
+  padding: clamp(24px, 4vw, 56px) clamp(16px, 3vw, 40px);
+  overflow-x: auto;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.dc-home__scroll::-webkit-scrollbar {
+  display: none;
+}
+
+/* 大号细体标题，冲出右边缘 */
+.dc-home__title {
+  margin: 0 0 clamp(8px, 1vw, 16px) -0.06em;
+  font-family: var(--font-ui);
+  font-size: clamp(56px, 13vw, 148px);
+  font-weight: 200;
+  line-height: 0.92;
+  letter-spacing: -0.035em;
+  text-transform: lowercase;
+  white-space: nowrap;
+  color: #ffffff;
+  user-select: none;
+}
+
+.dc-home__rule {
+  width: 100%;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.16);
+  margin-bottom: clamp(20px, 3vw, 40px);
+}
+
+.dc-home__back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px 6px 6px;
+  margin-bottom: clamp(16px, 2vw, 28px);
+  font-size: 14px;
+  font-weight: 300;
+  color: rgba(255, 255, 255, 0.72);
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  transition: color 120ms linear;
+}
+
+.dc-home__back:hover {
+  color: #ffffff;
+}
+
+.dc-home__back svg {
+  width: 18px;
+  height: 18px;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  fill: none;
+}
+
+.dc-tile--flip {
+  animation: dc-tile-flip 220ms cubic-bezier(0.2, 0, 0, 1) forwards;
+  transform-origin: left bottom;
+}
+
+@keyframes dc-tile-flip {
+  0% {
+    transform: perspective(800px) rotateY(0deg) scale(1);
+    opacity: 1;
+  }
+  55% {
+    transform: perspective(800px) rotateY(72deg) scale(1.04);
+    opacity: 0.9;
+  }
+  100% {
+    transform: perspective(800px) rotateY(90deg) scale(1.06);
+    opacity: 0;
+  }
+}
+
+.dc-home__meta {
+  display: flex;
+  gap: 6px;
+  margin-top: clamp(24px, 4vw, 56px);
+  font-size: 12px;
+  font-weight: 300;
+  color: rgba(255, 255, 255, 0.32);
+  text-transform: lowercase;
+}
+
+.dc-home__meta-sep {
+  color: rgba(255, 255, 255, 0.18);
+}
+
+/* 手机竖屏：标题再大些，磁贴四列铺满 */
+@media (max-width: 479px) {
+  .dc-home__title {
+    font-size: clamp(52px, 20vw, 96px);
+  }
+  .dc-home__scroll {
+    padding: 28px 16px 40px;
+  }
+}
+
+/* 宽屏：左侧留白，不居中，保持 Metro 的左对齐倾向 */
+@media (min-width: 1024px) {
+  .dc-home__scroll {
+    padding-left: clamp(32px, 5vw, 72px);
+    max-width: none;
+  }
+}
