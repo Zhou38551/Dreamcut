@@ -1,0 +1,42 @@
+:root,
+[data-theme='editor'] {
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 10px;
+
+  --bg-base: #121214;
+  --bg-elevated: #1c1c1f;
+  --bg-panel: #18181b;
+  --bg-hover: #232328;
+  --bg-active: #2c2c33;
+
+  --border-subtle: #2a2a2e;
+  --border-strong: #3a3a42;
+
+  --text-primary: #e8e8ec;
+  --text-secondary: #9a9aa4;
+  --text-disabled: #5a5a63;
+
+  --accent: #3b82f6;
+  --accent-hover: #2563eb;
+  --accent-text: #ffffff;
+
+  --danger: #ef4444;
+  --success: #22c55e;
+
+  --font-ui: 'Segoe UI', 'Noto Sans SC', 'Open Sans', system-ui, sans-serif;
+  --font-mono: 'Cascadia Code', 'JetBrains Mono', monospace;
+
+  --shadow-panel: 0 4px 16px rgba(0, 0, 0, 0.45);
+  --shadow-none: none;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+
+  --metro-unit: clamp(60px, 6.5vw, 84px);
+  --metro-gap: 12px;
+}
