@@ -1,37 +1,25 @@
 {
   "name": "dreamcut",
-  "version": "1.0.0",
+  "version": "0.1.0",
   "private": true,
-  "description": "开源免费的桌面视频与图片剪辑软件",
+  "description": "DreamCut — free, open-source desktop video & photo editor",
   "license": "GPL-3.0",
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/Zhou38551/Dreamcut.git"
-  },
-  "homepage": "https://github.com/Zhou38551/Dreamcut#readme",
-  "bugs": {
-    "url": "https://github.com/Zhou38551/Dreamcut/issues"
-  },
-  "author": "DreamCut Contributors",
-  "packageManager": "pnpm@9.0.0",
+  "packageManager": "pnpm@9.12.0",
   "engines": {
-    "node": ">=20.0.0",
-    "pnpm": ">=9.0.0"
+    "node": ">=20.11.0"
   },
   "scripts": {
-    "dev": "turbo run dev --parallel",
-    "build": "turbo run build",
-    "build:app": "pnpm --filter @dreamcut/app build",
-    "lint": "turbo run lint",
-    "typecheck": "turbo run typecheck",
-    "test": "turbo run test",
-    "clean": "turbo run clean && rm -rf node_modules",
-    "dist": "pnpm --filter @dreamcut/app dist"
+    "dev": "pnpm --filter @dreamcut/desktop dev",
+    "dev:android": "pnpm --filter @dreamcut/android dev",
+    "build": "pnpm -r --filter=!@dreamcut/android run build",
+    "build:core": "pnpm --filter @dreamcut/core build",
+    "build:ui": "pnpm --filter @dreamcut/ui build",
+    "build:desktop": "pnpm --filter @dreamcut/desktop build",
+    "lint:pure": "pnpm --filter @dreamcut/core lint:pure",
+    "typecheck": "pnpm -r run typecheck",
+    "clean": "pnpm -r exec rm -rf dist node_modules/.vite"
   },
   "devDependencies": {
-    "turbo": "^2.0.0",
-    "typescript": "^5.5.0",
-    "prettier": "^3.3.0",
-    "eslint": "^9.0.0"
+    "typescript": "^5.6.3"
   }
 }
